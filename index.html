@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+
+<title>Pomodoro Cat</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFD400">
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0b0e11;
+  --card:rgba(20,20,25,0.85);
+  --text:#ffffff;
+  --sub:#aaa;
+  --accent:#FFD400;
+  --focus:#ff2b2b;
+  --break:#3fa9ff;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:Roboto,sans-serif;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-height:100vh;
+  padding:25px 10px;
+}
+
+#logo{
+  width:90px;
+  margin-bottom:10px;
+}
+
+#pomodoro-title{
+  font-family:Pacifico;
+  font-size:3.2rem;
+  color:var(--accent);
+  margin-bottom:20px;
+}
+
+/* Aura */
+@keyframes aura{
+  0%{box-shadow:0 0 20px currentColor;}
+  50%{box-shadow:0 0 60px currentColor;}
+  100%{box-shadow:0 0 20px currentColor;}
+}
+
+.focus{color:var(--focus);}
+.break{color:var(--break);}
+
+/* Card */
+#timer-container{
+  background:var(--card);
+  border-radius:30px;
+  padding:30px;
+  width:100%;
+  max-width:400px;
+  text-align:center;
+  animation:aura 3s infinite;
+}
+
+/* Gato */
+@keyframes breathe{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.03);}
+  100%{transform:scale(1);}
+}
+
+#cat{
+  width:220px;
+  max-width:70%;
+  margin:25px auto;
+  border-radius:25px;
+  animation:breathe 4s infinite;
+}
+
+/* Timer */
+#timer{
+  font-size:4rem;
+  font-weight:bold;
+  margin:15px 0;
+}
+
+/* Botões */
+button{
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:50px;
+  background:var(--accent);
+  font-size:1.2rem;
+  font-weight:bold;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<img id="logo" src="logo.png">
+
+<div id="pomodoro-title">Pomodoro</div>
+
+<div id="timer-container" class="focus">
+
+  <div id="timer"><span id="minutes">25</span>:<span id="seconds">00</span></div>
+
+  <img id="cat" src="cat.jpg">
+
+  <div id="status">Foco</div>
+
+  <button id="pause">⏸ Pausar</button>
+  <button id="resume" style="display:none">▶ Retomar</button>
+
+</div>
+
+<script>
+let minutes=25,seconds=0,isPaused=false,isBreak=false;
+const cat=document.getElementById("cat");
+const container=document.getElementById("timer-container");
+
+function update(){
+  if(isPaused) return;
+
+  container.className = isBreak ? "break" : "focus";
+  cat.src = isBreak ? "catdormindo.jpg" : "cat.jpg";
+
+  if(minutes===0 && seconds===0){
+    isBreak=!isBreak;
+    minutes=isBreak?5:25;
+    seconds=0;
+  }else{
+    if(seconds===0){seconds=59;minutes--;}else seconds--;
+  }
+
+  minutesEl.textContent=String(minutes).padStart(2,"0");
+  secondsEl.textContent=String(seconds).padStart(2,"0");
+}
+
+setInterval(update,1000);
+
+pause.onclick=()=>{
+  isPaused=true;
+  pause.style.display="none";
+  resume.style.display="block";
+}
+
+resume.onclick=()=>{
+  isPaused=false;
+  resume.style.display="none";
+  pause.style.display="block";
+}
+
+/* PWA */
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+
+</body>
+</html>
