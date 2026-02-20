@@ -3,149 +3,93 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Pomodoro Cat</title>
 
-<link rel="manifest" href="manifest.json">
+<!-- Favicon (logo na aba) -->
+<link rel="icon" type="image/png" href="logo.png">
 
 <style>
-:root {
-  --main: #FFD700;
-  --bg: #0f0f0f;
-  --card: #1a1a1a;
+body{
+    margin:0;
+    background:#111;
+    font-family:Arial, Helvetica, sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    color:white;
+    flex-direction:column;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+h1{
+    color:#FFD700;
+    margin-bottom:20px;
+    font-size:40px;
 }
 
-body {
-  background: var(--bg);
-  font-family: Arial, sans-serif;
-  color: white;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+.container{
+    text-align:center;
 }
 
-/* ===== Top Bar ===== */
-#top-bar {
-  height: 60px;
-  background: #111;
-  display: flex;
-  align-items: center;
-  padding: 10px;
+#time{
+    font-size:80px;
+    font-weight:bold;
+    margin-bottom:20px;
 }
 
-#logo {
-  height: 40px;
+#cat-wrapper{
+    width:250px;
+    height:250px;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin:auto;
+    transition:0.4s;
 }
 
-/* ===== Main ===== */
-#app {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-around;
-  padding: 15px;
+#cat-wrapper.focus{
+    box-shadow:0 0 60px red;
 }
 
-/* ===== Cat ===== */
-#cat-wrapper {
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: 0.5s;
+#cat{
+    width:200px;
+    border-radius:20px;
 }
 
-#cat-wrapper.focus {
-  box-shadow: 0 0 25px 8px red;
-  animation: aura 2s infinite;
-}
-
-@keyframes aura {
-  0% { box-shadow: 0 0 20px 6px red; }
-  50% { box-shadow: 0 0 35px 14px red; }
-  100% { box-shadow: 0 0 20px 6px red; }
-}
-
-#cat {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  animation: breathe 4s infinite ease-in-out;
-}
-
-@keyframes breathe {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.04); }
-  100% { transform: scale(1); }
-}
-
-/* ===== Timer ===== */
-#timer-card {
-  background: var(--card);
-  width: 100%;
-  max-width: 350px;
-  border-radius: 20px;
-  padding: 25px;
-  text-align: center;
-}
-
-#time {
-  font-size: 64px;
-  font-weight: bold;
-  color: var(--main);
-}
-
-#status {
-  margin-top: 10px;
-  opacity: 0.8;
-}
-
-button {
-  margin-top: 20px;
-  padding: 12px 20px;
-  background: var(--main);
-  border: none;
-  border-radius: 50px;
-  font-size: 18px;
-  cursor: pointer;
-  width: 100%;
-}
-
-button:active {
-  transform: scale(0.97);
+button{
+    margin-top:25px;
+    padding:12px 25px;
+    font-size:18px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#FFD700;
+    font-weight:bold;
 }
 </style>
 </head>
 
 <body>
 
-<header id="top-bar">
-  <img src="logo.png" id="logo">
-</header>
+<h1>Pomodoro</h1>
 
-<div id="app">
+<div class="container">
 
-  <div id="cat-wrapper">
-    <img src="cat.jpg" id="cat">
-  </div>
-
-  <div id="timer-card">
+    <!-- TIMER AGORA EM CIMA -->
     <div id="time">25:00</div>
-    <div id="status">Foco</div>
+
+    <!-- GATO AGORA EMBAIXO -->
+    <div id="cat-wrapper" class="focus">
+        <img id="cat" src="cat.jpg">
+    </div>
+
     <button onclick="toggleTimer()">Pausar</button>
-  </div>
 
 </div>
 
-<audio id="alarm" src="https://www.soundjay.com/button/beep-07.wav"></audio>
+<audio id="alarm" src="alarm.mp3"></audio>
 
 <script>
 let focus = true;
@@ -154,58 +98,54 @@ let minutes = 25;
 let seconds = 0;
 
 const time = document.getElementById("time");
-const statusText = document.getElementById("status");
 const cat = document.getElementById("cat");
 const wrapper = document.getElementById("cat-wrapper");
 const alarm = document.getElementById("alarm");
 
-wrapper.classList.add("focus");
-
-function renderTime() {
-  time.textContent =
-    String(minutes).padStart(2, "0") + ":" +
-    String(seconds).padStart(2, "0");
+function renderTime(){
+    time.textContent =
+        String(minutes).padStart(2,"0") + ":" +
+        String(seconds).padStart(2,"0");
 }
 
-function tick() {
-  if (!running) return;
+function tick(){
+    if(!running) return;
 
-  if (minutes === 0 && seconds === 0) {
-    alarm.play();
-    focus = !focus;
+    if(minutes === 0 && seconds === 0){
+        alarm.play();
+        focus = !focus;
 
-    if (focus) {
-      minutes = 25;
-      cat.src = "cat.jpg";
-      wrapper.classList.add("focus");
-      statusText.textContent = "Foco";
-    } else {
-      minutes = 5;
-      cat.src = "catdormindo.jpg";
-      wrapper.classList.remove("focus");
-      statusText.textContent = "Descanso";
+        if(focus){
+            minutes = 25;
+            cat.src = "cat.jpg";
+            wrapper.classList.add("focus");
+        } else{
+            minutes = 5;
+            cat.src = "catdormindo.jpg";
+            wrapper.classList.remove("focus");
+        }
+
+        seconds = 0;
+        return;
     }
-    seconds = 0;
-    return;
-  }
 
-  if (seconds === 0) {
-    seconds = 59;
-    minutes--;
-  } else {
-    seconds--;
-  }
+    if(seconds === 0){
+        seconds = 59;
+        minutes--;
+    } else{
+        seconds--;
+    }
 
-  renderTime();
+    renderTime();
 }
 
-setInterval(tick, 1000);
+setInterval(tick,1000);
 renderTime();
 
-function toggleTimer() {
-  running = !running;
-  const btn = document.querySelector("button");
-  btn.textContent = running ? "Pausar" : "Retomar";
+function toggleTimer(){
+    running = !running;
+    document.querySelector("button").textContent =
+        running ? "Pausar" : "Retomar";
 }
 </script>
 
