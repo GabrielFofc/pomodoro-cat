@@ -8,17 +8,17 @@
 
 <style>
 :root{
-  --bg:#111;
-  --text:#fff;
-  --primary:#FFD700;
+  --bg:#0f0f0f;
+  --text:#ffffff;
   --card:#1e1e1e;
+  --primary:#FFD700;
 }
 
 body.light{
   --bg:#f5f5f5;
   --text:#111;
-  --primary:#ff9800;
   --card:#ffffff;
+  --primary:#ff9800;
 }
 
 body{
@@ -27,58 +27,76 @@ body{
   color:var(--text);
   font-family:'Segoe UI', sans-serif;
   display:flex;
-  justify-content:center;
+  flex-direction:column;
   align-items:center;
   min-height:100vh;
-  flex-direction:column;
   transition:0.3s;
 }
 
-h1{
-  font-size:60px;
-  margin:10px 0;
-  color:var(--primary);
-  letter-spacing:3px;
-  text-shadow:0 0 15px var(--primary);
+/* BOTÃO DARK MODE */
+.theme-toggle{
+  position:absolute;
+  top:60px;
+  right:40px;
+  background:#000;
+  color:#fff;
+  border:none;
+  padding:10px 18px;
+  border-radius:20px;
+  cursor:pointer;
+  font-weight:bold;
 }
 
+h1{
+  margin-top:40px;
+  font-size:70px;
+  letter-spacing:3px;
+  font-weight:900;
+}
+
+/* TIMER BOX */
 .container{
+  margin-top:40px;
   background:var(--card);
-  padding:30px;
-  border-radius:20px;
+  padding:40px 60px;
+  border-radius:25px;
   text-align:center;
-  width:350px;
-  box-shadow:0 0 25px rgba(0,0,0,0.4);
+  box-shadow:0 15px 40px rgba(0,0,0,0.4);
 }
 
 #time{
-  font-size:90px;
+  font-size:95px;
   font-weight:bold;
-  margin:10px 0 20px 0;
+}
+
+/* GATO FORA DA CAIXA */
+.cat-wrapper{
+  margin-top:-60px;
+  display:flex;
+  justify-content:center;
 }
 
 #cat{
   width:180px;
-  margin-top:10px;
-  transition:0.4s;
-}
-
-.focus{
-  filter:drop-shadow(0 0 25px red);
+  height:180px;
+  object-fit:cover;
+  border-radius:50%;
+  border:6px solid var(--bg);
+  box-shadow:0 0 25px rgba(0,0,0,0.6);
 }
 
 button{
-  margin:5px;
-  padding:10px 18px;
+  margin-top:20px;
+  padding:12px 25px;
   border:none;
-  border-radius:8px;
-  cursor:pointer;
-  font-weight:bold;
+  border-radius:12px;
   background:var(--primary);
+  font-weight:bold;
+  cursor:pointer;
 }
 
 .history{
-  margin-top:20px;
+  margin-top:25px;
   text-align:left;
   max-height:120px;
   overflow:auto;
@@ -88,22 +106,22 @@ button{
 </head>
 <body>
 
+<button class="theme-toggle" onclick="toggleTheme()">Modo</button>
+
 <h1>Pomodoro</h1>
 
 <div class="container">
   <div id="time">25:00</div>
-
-  <img id="cat" src="cat.jpg" class="focus">
-
-  <div>
-    <button onclick="toggleTimer()">Pausar</button>
-    <button onclick="toggleTheme()">🌙/☀️</button>
-  </div>
+  <button onclick="toggleTimer()">Pausar</button>
 
   <div class="history">
     <strong>Histórico:</strong>
     <ul id="historyList"></ul>
   </div>
+</div>
+
+<div class="cat-wrapper">
+  <img id="cat" src="cat.jpg">
 </div>
 
 <audio id="alarm" src="alarm.mp3"></audio>
@@ -116,8 +134,8 @@ let seconds = 0;
 
 const time = document.getElementById("time");
 const cat = document.getElementById("cat");
-const alarm = document.getElementById("alarm");
 const historyList = document.getElementById("historyList");
+const alarm = document.getElementById("alarm");
 
 function renderTime(){
   time.textContent =
@@ -127,8 +145,7 @@ function renderTime(){
 
 function saveHistory(type){
   const li = document.createElement("li");
-  const now = new Date().toLocaleTimeString();
-  li.textContent = `${type} concluído às ${now}`;
+  li.textContent = type + " finalizado às " + new Date().toLocaleTimeString();
   historyList.prepend(li);
 }
 
@@ -137,17 +154,17 @@ function tick(){
 
   if(minutes===0 && seconds===0){
     alarm.play();
+
     if(focus){
       saveHistory("Foco");
       minutes = 5;
       cat.src="catdormindo.jpg";
-      cat.classList.remove("focus");
     }else{
       saveHistory("Descanso");
       minutes = 25;
       cat.src="cat.jpg";
-      cat.classList.add("focus");
     }
+
     focus=!focus;
     seconds=0;
     return;
@@ -168,7 +185,7 @@ renderTime();
 
 function toggleTimer(){
   running=!running;
-  document.querySelector("button").textContent =
+  event.target.textContent =
     running ? "Pausar" : "Retomar";
 }
 
