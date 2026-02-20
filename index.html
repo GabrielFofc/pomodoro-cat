@@ -3,90 +3,107 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Pomodoro Cat</title>
-
-<!-- Favicon (logo na aba) -->
-<link rel="icon" type="image/png" href="logo.png">
+<link rel="icon" href="logo.png">
 
 <style>
+:root{
+  --bg:#111;
+  --text:#fff;
+  --primary:#FFD700;
+  --card:#1e1e1e;
+}
+
+body.light{
+  --bg:#f5f5f5;
+  --text:#111;
+  --primary:#ff9800;
+  --card:#ffffff;
+}
+
 body{
-    margin:0;
-    background:#111;
-    font-family:Arial, Helvetica, sans-serif;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    height:100vh;
-    color:white;
-    flex-direction:column;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Segoe UI', sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  flex-direction:column;
+  transition:0.3s;
 }
 
 h1{
-    color:#FFD700;
-    margin-bottom:20px;
-    font-size:40px;
+  font-size:60px;
+  margin:10px 0;
+  color:var(--primary);
+  letter-spacing:3px;
+  text-shadow:0 0 15px var(--primary);
 }
 
 .container{
-    text-align:center;
+  background:var(--card);
+  padding:30px;
+  border-radius:20px;
+  text-align:center;
+  width:350px;
+  box-shadow:0 0 25px rgba(0,0,0,0.4);
 }
 
 #time{
-    font-size:80px;
-    font-weight:bold;
-    margin-bottom:20px;
-}
-
-#cat-wrapper{
-    width:250px;
-    height:250px;
-    border-radius:50%;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    margin:auto;
-    transition:0.4s;
-}
-
-#cat-wrapper.focus{
-    box-shadow:0 0 60px red;
+  font-size:90px;
+  font-weight:bold;
+  margin:10px 0 20px 0;
 }
 
 #cat{
-    width:200px;
-    border-radius:20px;
+  width:180px;
+  margin-top:10px;
+  transition:0.4s;
+}
+
+.focus{
+  filter:drop-shadow(0 0 25px red);
 }
 
 button{
-    margin-top:25px;
-    padding:12px 25px;
-    font-size:18px;
-    border:none;
-    border-radius:8px;
-    cursor:pointer;
-    background:#FFD700;
-    font-weight:bold;
+  margin:5px;
+  padding:10px 18px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+  background:var(--primary);
+}
+
+.history{
+  margin-top:20px;
+  text-align:left;
+  max-height:120px;
+  overflow:auto;
+  font-size:14px;
 }
 </style>
 </head>
-
 <body>
 
 <h1>Pomodoro</h1>
 
 <div class="container">
+  <div id="time">25:00</div>
 
-    <!-- TIMER AGORA EM CIMA -->
-    <div id="time">25:00</div>
+  <img id="cat" src="cat.jpg" class="focus">
 
-    <!-- GATO AGORA EMBAIXO -->
-    <div id="cat-wrapper" class="focus">
-        <img id="cat" src="cat.jpg">
-    </div>
-
+  <div>
     <button onclick="toggleTimer()">Pausar</button>
+    <button onclick="toggleTheme()">🌙/☀️</button>
+  </div>
 
+  <div class="history">
+    <strong>Histórico:</strong>
+    <ul id="historyList"></ul>
+  </div>
 </div>
 
 <audio id="alarm" src="alarm.mp3"></audio>
@@ -99,53 +116,64 @@ let seconds = 0;
 
 const time = document.getElementById("time");
 const cat = document.getElementById("cat");
-const wrapper = document.getElementById("cat-wrapper");
 const alarm = document.getElementById("alarm");
+const historyList = document.getElementById("historyList");
 
 function renderTime(){
-    time.textContent =
-        String(minutes).padStart(2,"0") + ":" +
-        String(seconds).padStart(2,"0");
+  time.textContent =
+    String(minutes).padStart(2,"0") + ":" +
+    String(seconds).padStart(2,"0");
+}
+
+function saveHistory(type){
+  const li = document.createElement("li");
+  const now = new Date().toLocaleTimeString();
+  li.textContent = `${type} concluído às ${now}`;
+  historyList.prepend(li);
 }
 
 function tick(){
-    if(!running) return;
+  if(!running) return;
 
-    if(minutes === 0 && seconds === 0){
-        alarm.play();
-        focus = !focus;
-
-        if(focus){
-            minutes = 25;
-            cat.src = "cat.jpg";
-            wrapper.classList.add("focus");
-        } else{
-            minutes = 5;
-            cat.src = "catdormindo.jpg";
-            wrapper.classList.remove("focus");
-        }
-
-        seconds = 0;
-        return;
+  if(minutes===0 && seconds===0){
+    alarm.play();
+    if(focus){
+      saveHistory("Foco");
+      minutes = 5;
+      cat.src="catdormindo.jpg";
+      cat.classList.remove("focus");
+    }else{
+      saveHistory("Descanso");
+      minutes = 25;
+      cat.src="cat.jpg";
+      cat.classList.add("focus");
     }
+    focus=!focus;
+    seconds=0;
+    return;
+  }
 
-    if(seconds === 0){
-        seconds = 59;
-        minutes--;
-    } else{
-        seconds--;
-    }
+  if(seconds===0){
+    seconds=59;
+    minutes--;
+  }else{
+    seconds--;
+  }
 
-    renderTime();
+  renderTime();
 }
 
 setInterval(tick,1000);
 renderTime();
 
 function toggleTimer(){
-    running = !running;
-    document.querySelector("button").textContent =
-        running ? "Pausar" : "Retomar";
+  running=!running;
+  document.querySelector("button").textContent =
+    running ? "Pausar" : "Retomar";
+}
+
+function toggleTheme(){
+  document.body.classList.toggle("light");
 }
 </script>
 
